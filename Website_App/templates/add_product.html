@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Product</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>SMART BOUTIQUE</h2>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/products" class="active">Products</a>
+            <a href="/inventory">Inventory</a>
+            <a href="/returns">Returns</a>
+            <a href="/analytics">Analytics</a>
+            <a href="/reports">Reports</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+
+        <header>
+            <h1>Add New Product</h1>
+            <p>Enter the product details below</p>
+        </header>
+
+        <div class="chart-container">
+
+            <form action="/add-product" method="POST" class="product-form">
+
+                <label>Product ID</label>
+                <input type="text" name="product_id" required>
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    <option>Tops</option>
+                    <option>Bottoms</option>
+                    <option>Dresses</option>
+                    <option>Shoes</option>
+                    <option>Accessories</option>
+                    <option>Outerwear</option>
+                </select>
+
+                <label>Brand</label>
+                <input type="text" name="brand" required>
+
+                <label>Season</label>
+                <select name="season" required>
+                    <option value="">Select Season</option>
+                    <option>Summer</option>
+                    <option>Winter</option>
+                    <option>Spring</option>
+                    <option>Autumn</option>
+                </select>
+
+                <label>Size</label>
+                <select name="size" required>
+                    <option value="">Select Size</option>
+                    <option>XS</option>
+                    <option>S</option>
+                    <option>M</option>
+                    <option>L</option>
+                    <option>XL</option>
+                </select>
+
+                <label>Color</label>
+                <input type="text" name="color" required>
+
+                <label>Original Price</label>
+                <input type="number" step="0.01" name="original_price" required>
+
+                <label>Discount Percentage</label>
+                <input type="number" step="0.01" name="markdown_percentage" value="0" required>
+
+                <label>Current Price</label>
+                <input type="number" step="0.01" name="current_price" required>
+
+                <label>Purchase Date</label>
+                <input type="date" name="purchase_date" required>
+
+                <label>Stock Quantity</label>
+                <input type="number" name="stock_quantity" min="0" required>
+
+                <label>Customer Rating</label>
+                <input type="number" step="0.01" min="0" max="5" name="customer_rating" value="0">
+
+                <button type="submit" class="save-button">Save Product</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

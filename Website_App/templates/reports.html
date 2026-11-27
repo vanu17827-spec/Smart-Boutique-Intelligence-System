@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique Reports</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="sidebar">
+    <h2>SMART BOUTIQUE</h2>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/inventory">Inventory</a>
+        <a href="/returns">Returns</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/reports" class="active">Reports</a>
+    </nav>
+</div>
+<div class="main-content">
+<h2 class="page-brand">SMART BOUTIQUE</h2>
+    <h1>Boutique Reports</h1>
+    <div class="export-section">
+    <a href="/export-reports" class="add-btn">
+        📥 Export to Excel
+    </a>
+</div>
+    <p>Overview of your boutique product and inventory records.</p>
+
+    <div class="dashboard-cards">
+
+        <div class="card">
+            <h3>Total Product Records</h3>
+            <h2>{{ report.total_products }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Stock Units</h3>
+            <h2>{{ report.total_stock }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Returns</h3>
+            <h2>{{ report.total_returns }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Low Stock Records</h3>
+            <h2>{{ report.low_stock }}</h2>
+        </div>
+
+    </div>
+
+    <h2>Category-wise Stock Summary</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Product Records</th>
+                <th>Total Stock</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in category_report %}
+            <tr>
+                <td>{{ item.category }}</td>
+                <td>{{ item.total_products }}</td>
+                <td>{{ item.total_stock }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+    <button onclick="window.print()" class="add-btn">
+        Print Report
+    </button>
+
+</div>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    }
+</script>
+</body>
+</html>

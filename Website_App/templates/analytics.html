@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="sidebar">
+    <h2>SMART BOUTIQUE</h2>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/inventory">Inventory</a>
+        <a href="/returns">Returns</a>
+        <a href="/analytics" class="active">Analytics</a>
+        <a href="/reports">Reports</a>
+    </nav>
+</div>
+<div class="main-content">
+<h2 class="page-brand">SMART BOUTIQUE</h2>
+    <h1>Boutique Analytics</h1>
+    <div class="export-section">
+    <a href="/export-analytics" class="add-btn">
+        📥 Export to Excel
+    </a>
+</div>
+    <p>Understand your product, stock and return patterns.</p>
+
+    <div class="dashboard-cards">
+
+        <div class="card">
+            <h3>Total Categories</h3>
+            <h2>{{ total_categories }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Brands</h3>
+            <h2>{{ total_brands }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Average Customer Rating</h3>
+            <h2>{{ average_rating }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Return Rate</h3>
+            <h2>{{ return_rate }}%</h2>
+        </div>
+
+    </div>
+
+    <h2>Category-wise Product Analysis</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Product Records</th>
+                <th>Total Stock</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in category_analysis %}
+            <tr>
+                <td>{{ item.category }}</td>
+                <td>{{ item.total_products }}</td>
+                <td>{{ item.total_stock }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+    <h2>Brand-wise Product Analysis</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Brand</th>
+                <th>Product Records</th>
+                <th>Average Rating</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in brand_analysis %}
+            <tr>
+                <td>{{ item.brand }}</td>
+                <td>{{ item.total_products }}</td>
+                <td>{{ item.average_rating }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Boutique Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <div class="sidebar">
+        <h2>SMART BOUTIQUE</h2>
+
+        <nav>
+    <a href="/" class="active">Dashboard</a>
+    <a href="/products">Products</a>
+    <a href="/inventory">Inventory</a>
+    <a href="/returns">Returns</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/reports">Reports</a>
+</nav>
+    </div>
+
+    <div class="main-content">
+        
+        <h2 class="page-brand">SMART BOUTIQUE</h2>
+        <header>
+            <h1>Dashboard Overview</h1>
+            <p>Welcome to your Boutique Management System</p>
+        </header>
+        <div class="export-section">
+    <a href="/export-dashboard" class="add-btn">
+        📥 Export Dashboard to Excel
+    </a>
+</div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Products</h3>
+                <h2>{{ data.total_products }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Stock</h3>
+                <h2>{{ data.total_stock }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Returns</h3>
+                <h2>{{ data.total_returns }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Low Stock Records</h3>
+                <h2>{{ data.low_stock }}</h2>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+
+            <h2>Category-wise Stock Analysis</h2>
+
+            <canvas id="stockChart"></canvas>
+
+        </div>
+
+    </div>
+
+    <script>
+        const categories = {{ category_data | map(attribute='category') | list | tojson }};
+        const stockValues = {{ category_data | map(attribute='total_stock') | list | tojson }};
+
+        const ctx = document.getElementById('stockChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+
+            data: {
+                labels: categories,
+
+                datasets: [{
+                    label: 'Total Stock',
+                    data: stockValues,
+                    backgroundColor: [
+                        '#a66b89',
+                        '#c48eaa',
+                        '#d9a9bf',
+                        '#8e5675',
+                        '#b77d9a',
+                        '#e0bdcf'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    }
+</script>
+</body>
+</html>

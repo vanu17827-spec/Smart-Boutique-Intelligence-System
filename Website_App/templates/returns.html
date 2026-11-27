@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Returns Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+.sidebar nav a {
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    padding: 14px 20px !important;
+    line-height: 1.5 !important;
+}
+</style>
+</head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="sidebar">
+    <h2>SMART BOUTIQUE</h2>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/inventory">Inventory</a>
+        <a href="/returns" class="active">Returns</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/reports">Reports</a>
+    </nav>
+</div>
+<div class="main-content">
+<h2 class="page-brand">SMART BOUTIQUE</h2>
+    <h1>Returns Management</h1>
+    <div class="export-section">
+    <a href="/export-returns" class="add-btn">
+        📥 Export to Excel
+    </a>
+</div>
+    <!-- Returns Search and Filter -->
+<div class="product-filters">
+
+    <input type="text"
+           id="returnSearch"
+           placeholder="Search Product ID..."
+           onkeyup="filterReturns()">
+
+    <select id="reasonFilter" onchange="filterReturns()">
+        <option value="">All Return Reasons</option>
+        <option value="Changed Mind">Changed Mind</option>
+        <option value="Color Mismatch">Color Mismatch</option>
+        <option value="Damaged">Damaged</option>
+        <option value="Quality Issue">Quality Issue</option>
+        <option value="Size Issue">Size Issue</option>
+        <option value="Wrong Item">Wrong Item</option>
+    </select>
+
+</div>
+    <p>Monitor returned products and their reasons.</p>
+
+    <div class="dashboard-cards">
+        <div class="card">
+            <h3>Total Returns</h3>
+            <h2>{{ summary.total_returns }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Return Reasons</h3>
+            <h2>{{ summary.total_reasons }}</h2>
+        </div>
+    </div>
+
+    <h2>Returned Products</h2>
+
+    <table class="returns-table">
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Category</th>
+                <th>Brand</th>
+                <th>Color</th>
+                <th>Size</th>
+                <th>Return Reason</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in returns %}
+            <tr>
+                <td>{{ item.product_id }}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.brand }}</td>
+                <td>{{ item.color }}</td>
+                <td>{{ item.size }}</td>
+                <td>{{ item.return_reason }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="pagination">
+    <button id="returnPrevBtn" onclick="changeReturnPage(-1)">Previous</button>
+    <span id="returnPageInfo">Page 1</span>
+    <button id="returnNextBtn" onclick="changeReturnPage(1)">Next</button>
+</div>
+
+</div>
+
+<script>
+let returnCurrentPage = 1;
+const returnRowsPerPage = 10;
+
+function filterReturns() {
+
+    const searchValue = document.getElementById("returnSearch").value.toLowerCase().trim();
+    const reasonValue = document.getElementById("reasonFilter").value.toLowerCase();
+
+    const rows = document.querySelectorAll(".returns-table tbody tr");
+
+    rows.forEach(row => {
+
+        const productID = row.cells[0].textContent.toLowerCase();
+        const reason = row.cells[row.cells.length - 1].textContent.toLowerCase();
+
+        const matchesSearch = productID.includes(searchValue);
+        const matchesReason =
+            reasonValue === "" || reason.includes(reasonValue);
+
+        row.dataset.filtered =
+            matchesSearch && matchesReason ? "true" : "false";
+    });
+
+    returnCurrentPage = 1;
+    displayReturns();
+}
+
+function displayReturns() {
+
+    const rows = Array.from(
+        document.querySelectorAll(".returns-table tbody tr")
+    );
+
+    const filteredRows = rows.filter(
+        row => row.dataset.filtered !== "false"
+    );
+
+    const totalPages = Math.ceil(filteredRows.length / returnRowsPerPage);
+
+    if (returnCurrentPage > totalPages) {
+        returnCurrentPage = Math.max(1, totalPages);
+    }
+
+    rows.forEach(row => row.style.display = "none");
+
+    const start = (returnCurrentPage - 1) * returnRowsPerPage;
+    const end = start + returnRowsPerPage;
+
+    filteredRows.slice(start, end).forEach(row => {
+        row.style.display = "";
+    });
+
+    updateReturnPagination(filteredRows.length, totalPages);
+}
+
+function changeReturnPage(direction) {
+    returnCurrentPage += direction;
+    displayReturns();
+}
+
+function updateReturnPagination(totalRows, totalPages) {
+
+    document.getElementById("returnPageInfo").textContent =
+        totalRows === 0
+        ? "No returns found"
+        : `Page ${returnCurrentPage} of ${totalPages}`;
+
+    document.getElementById("returnPrevBtn").disabled =
+        returnCurrentPage <= 1;
+
+    document.getElementById("returnNextBtn").disabled =
+        returnCurrentPage >= totalPages || totalPages === 0;
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    displayReturns();
+});
+</script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    }
+</script>
+</body>
+</html>

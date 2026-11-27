@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar">
+        <h2>SMART BOUTIQUE</h2>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/inventory" class="active">Inventory</a>
+            <a href="/returns">Returns</a>
+            <a href="/analytics">Analytics</a>
+            <a href="/reports">Reports</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h2 class="page-brand">SMART BOUTIQUE</h2>
+        <header>
+            <h1>Inventory Management</h1>
+            <a href="/export-inventory" class="add-btn">
+    📥 Export to Excel
+</a>
+            <!-- Inventory Search and Filter -->
+<div class="product-filters">
+
+    <input type="text"
+           id="inventorySearch"
+           placeholder="Search Product ID or Brand..."
+           onkeyup="filterInventory()">
+
+    <select id="inventoryCategory" onchange="filterInventory()">
+        <option value="">All Categories</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Bottoms">Bottoms</option>
+        <option value="Dresses">Dresses</option>
+        <option value="Outerwear">Outerwear</option>
+        <option value="Shoes">Shoes</option>
+        <option value="Tops">Tops</option>
+    </select>
+
+</div>
+            <p>Monitor and manage your boutique stock</p>
+        </header>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Product Records</h3>
+                <h2>{{ summary.total_products }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Available Stock</h3>
+                <h2>{{ summary.total_stock }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Low Stock Records</h3>
+                <h2>{{ summary.low_stock }}</h2>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+
+            <h2>Stock Details</h2>
+
+            <div class="table-wrapper">
+
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Category</th>
+                            <th>Brand</th>
+                            <th>Size</th>
+                            <th>Color</th>
+                            <th>Stock Quantity</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in inventory %}
+                        <tr>
+                            <td>{{ item.product_id }}</td>
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.brand }}</td>
+                            <td>{{ item.size }}</td>
+                            <td>{{ item.color }}</td>
+                            <td>{{ item.stock_quantity }}</td>
+
+                            <td>
+                                {% if item.stock_quantity | int < 10 %}
+    <span class="low-stock">⚠ Low Stock</span>
+{% elif item.stock_quantity | int <= 20 %}
+    <span class="medium-stock">● Reorder Soon</span>
+{% else %}
+    <span class="available-stock">✓ Available</span>
+{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+            <div class="pagination">
+    <button id="inventoryPrevBtn" onclick="changeInventoryPage(-1)">Previous</button>
+    <span id="inventoryPageInfo">Page 1</span>
+    <button id="inventoryNextBtn" onclick="changeInventoryPage(1)">Next</button>
+</div>
+
+        </div>
+
+    </div>
+    <script>
+let inventoryCurrentPage = 1;
+const inventoryRowsPerPage = 10;
+
+function filterInventory() {
+
+    const searchValue = document.getElementById("inventorySearch").value.toLowerCase().trim();
+    const categoryValue = document.getElementById("inventoryCategory").value.toLowerCase();
+
+    const rows = document.querySelectorAll(".inventory-table tbody tr");
+
+    rows.forEach(row => {
+        const productID = row.cells[0].textContent.toLowerCase();
+        const category = row.cells[1].textContent.toLowerCase();
+        const brand = row.cells[2].textContent.toLowerCase();
+
+        const matchesSearch =
+            productID.includes(searchValue) ||
+            brand.includes(searchValue);
+
+        const matchesCategory =
+            categoryValue === "" || category === categoryValue;
+
+        row.dataset.filtered =
+            matchesSearch && matchesCategory ? "true" : "false";
+    });
+
+    inventoryCurrentPage = 1;
+    displayInventory();
+}
+
+function displayInventory() {
+
+    const rows = Array.from(
+        document.querySelectorAll(".inventory-table tbody tr")
+    );
+
+    const filteredRows = rows.filter(
+        row => row.dataset.filtered !== "false"
+    );
+
+    const totalPages = Math.ceil(
+        filteredRows.length / inventoryRowsPerPage
+    );
+
+    if (inventoryCurrentPage > totalPages) {
+        inventoryCurrentPage = Math.max(1, totalPages);
+    }
+
+    rows.forEach(row => row.style.display = "none");
+
+    const start = (inventoryCurrentPage - 1) * inventoryRowsPerPage;
+    const end = start + inventoryRowsPerPage;
+
+    filteredRows.slice(start, end).forEach(row => {
+        row.style.display = "";
+    });
+
+    updateInventoryPagination(filteredRows.length, totalPages);
+}
+
+function changeInventoryPage(direction) {
+    inventoryCurrentPage += direction;
+    displayInventory();
+}
+
+function updateInventoryPagination(totalRows, totalPages) {
+
+    document.getElementById("inventoryPageInfo").textContent =
+        totalRows === 0
+        ? "No products found"
+        : `Page ${inventoryCurrentPage} of ${totalPages}`;
+
+    document.getElementById("inventoryPrevBtn").disabled =
+        inventoryCurrentPage <= 1;
+
+    document.getElementById("inventoryNextBtn").disabled =
+        inventoryCurrentPage >= totalPages || totalPages === 0;
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    displayInventory();
+});
+</script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('active');
+    }
+</script>
+</body>
+</html>
