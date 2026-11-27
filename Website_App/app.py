@@ -8,12 +8,15 @@ app = Flask(__name__)
 # Database Connection
 def get_db_connection():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="NewPassword@123",
-        database="smart_boutique_db"
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "4000")),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        database=os.getenv("DB_NAME"),
+        ssl_ca="/etc/ssl/certs/ca-certificates.crt",
+        ssl_verify_cert=True,
+        ssl_verify_identity=True
     )
-
 def export_to_excel(query, filename, sheet_name):
 
     connection = get_db_connection()
